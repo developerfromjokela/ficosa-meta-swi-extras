@@ -61,7 +61,7 @@ package_basic ()
         target=${package}
     fi
 
-    echo "Processing $package for directory ${target}"
+    echo -e "\n== Processing $package for directory ${target}"
     # First create a copy in /tmp to allow us to work
     rm -fr /tmp/${package}-bin
     mkdir /tmp/${package}-bin
@@ -74,35 +74,36 @@ package_basic ()
         exit 1
     fi
 
-    cp -R ${package_dir}/image/* /tmp/${package}-bin
+    cp -R ${package_dir}/packages-split/${package}/. /tmp/${package}-bin
+    check_ret
 
-    # Copy the license file into place
-    if [ ${package} != "sierra" ]
-    then
-        cp ${OD}/meta-swi-bin/recipes/LICENSE /tmp/${package}-bin
+    cp -R ${package_dir}/packages-split/${package}-dev/. /tmp/${package}-bin
+    check_ret
+
+    if [ -e "${package_dir}/packages-split/${package}-staticdev" ]; then
+        cp -R ${package_dir}/packages-split/${package}-staticdev/. /tmp/${package}-bin
         check_ret
     fi
 
-    if [ ${remove_headers} = "true" ]
-    then
-        # Now remove any header files
-        cd /tmp/${package}-bin
-        find . -name \*.h -exec rm {} \;
-    else
-        echo "Leaving $package headers in place"
+    # Copy the license file into place
+    if [[ "${package}" != "sierra" ]]; then
+        src_license=$(find ${package_dir}/license-destdir/${package} -type f | grep -v generic)
+        echo "   License: $(basename ${src_license})"
+        cp "${src_license}" /tmp/${package}-bin
+        check_ret
     fi
 
-    if [ ${package} = "qmi" ]
+    if [ ${remove_headers} = "false" ]
     then
-        # Extra step for qmuxd
-        cd /tmp/${package}-bin
-        mkdir qmuxd
-        cp -R ${BD}/tmp/work/armv7a-vfp-neon-poky-linux-gnueabi/qmi/${version}/qmi/qmuxd/start_qmuxd_le qmuxd/
+        echo "   Providing $package headers"
+        cp -R ${package_dir}/packages-split/${package}-dev/. /tmp/${package}-bin
+        check_ret
     fi
 
     # Package up the bzip file
     cd /tmp
     tar cjf ${package}-bin.tar.bz2 ${package}-bin
+    check_ret
 
     mkdir -p ${OD}/meta-swi-bin/recipes/${target}/files
     cd ${OD}/meta-swi-bin/recipes/${target}/files
@@ -143,18 +144,18 @@ echo $VER > ${OD}/meta-swi-bin/fw-version
 package_basic acdbloader git-r1 true
 package_basic acdbmapper git-r1 true
 package_basic audcal git-r1 true
-package_basic audcaltests git-r1 false
-package_basic audio-ftm git-r1 false
+package_basic audcaltests git-r1 true
+package_basic audio-ftm git-r1 true
 package_basic audioalsa git-r1 true
-package_basic csd-server git-r1 false
-package_basic cxm-apps git-r1 false
-package_basic configdb git-r4 false data
-package_basic data git-r8 false
+package_basic csd-server git-r1 true
+package_basic cxm-apps git-r1 true
+package_basic configdb git-r4 true data
+package_basic data git-r8 true
 package_basic dsutils git-r4 true data
 package_basic diag git-r6 true
-package_basic diag-reboot-app git-r2 false
+package_basic diag-reboot-app git-r2 true
 package_basic loc-api git-r3 false
-package_basic mbim git-r0 false
+package_basic mbim git-r0 true
 package_basic qmi git-r7 true
 package_basic qmi-framework git-r3 true
 package_basic sierra git-r0 false
@@ -164,9 +165,13 @@ package_basic xmllib git-r7 true
 cd ${scriptdir}
 rm -rf meta-swi-bin
 mv ${OD}/meta-swi-bin meta-swi-bin
-rm -rf ${OD}
 
+if ! [ "${OD}/.git" ]; then
+    rm -rf ${OD}
+fi
 
+echo
 echo "Layer created"
+
 exit 0
 

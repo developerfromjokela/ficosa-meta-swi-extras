@@ -40,13 +40,15 @@ start_swiapp(){
   # Terminate all arec instances
   kill_process arec
 
-  free;
+  free | logger;
   sleep 1;
   /usr/bin/swiapp > /dev/null 2>&1 &
 }
 
 # Bail out if this script is already running
-if [ $(ps -e | grep -v grep | grep "restart_swi_app" | wc -l) -gt 2 ]; then
+RUNNING_RESTARTAPP=$(ps -C "restart_swi_app")
+STRING_RESTARTAPP=${RUNNING_RESTARTAPP//[^restart_swi_app]}
+if [ ${#STRING_RESTARTAPP} -gt 15 ]; then
   echo "restart_swi_app is already running!"
   exit 0
 fi

@@ -83,7 +83,7 @@ do_generate_version_file() {
     fi
 
     # meta-swi-extras
-    meta_swi_extras_dir=$(echo ${BBLAYERS} |tr ' ' '\n' |grep -E "meta-swi-extras" |head -1)
+    meta_swi_extras_dir=$(echo ${BBLAYERS} |tr ' ' '\n' |grep -E "meta-swi-extras$" |head -1)
     cd $meta_swi_extras_dir
     meta_swi_extras_tag=$(git describe --tags --exact || true)
     VERSION_meta_swi_extras=$(git rev-parse --short HEAD)
@@ -99,7 +99,7 @@ do_generate_version_file() {
     VERSION_kernel_meta="$kernel_meta_rev"
     VERSION_kernel_machine="$kernel_machine_rev"
 
-    if [[ "${PREFERRED_PROVIDER_virtual/kernel}" == "linux-yocto" ]]; then
+    if [ "${PREFERRED_PROVIDER_virtual/kernel}" = "linux-yocto" ]; then
         VERSION_kernel=$(echo ${PREFERRED_VERSION_linux-yocto} | sed 's/%//g')
     fi
 

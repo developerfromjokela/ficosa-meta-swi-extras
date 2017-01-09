@@ -380,7 +380,7 @@ _local bool uncompressfile(FILE* fpcomp, FILE* fpuncomp, bool cweformat)
     ibuflen++;
   }
 
-  obuflen = 70000000;  /* temporary limit out file size to 70MB */
+  obuflen = 100000000;  /* temporary limit out file size to 100MB */
   obufp = (uint8*)malloc(obuflen);
 
   /**************************************************************************

@@ -9,7 +9,7 @@ FILESEXTRAPATHS_prepend := "${WORKSPACE}/:"
 
 SRC_URI = "file://diag-reboot-app"
 
-inherit autotools pkgconfig
+inherit autotools
 
 S = "${WORKDIR}/diag-reboot-app"
 

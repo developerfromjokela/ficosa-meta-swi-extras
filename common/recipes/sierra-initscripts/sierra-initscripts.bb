@@ -5,7 +5,6 @@ LIC_FILES_CHKSUM = "file://../swiapplaunch.sh;startline=2;endline=2;md5=22dcb8c3
 
 SRC_URI = "file://confighw.sh \
            file://swiapplaunch.sh \
-           file://varrw.sh \
            file://restart_swi_apps \
            file://restartNMEA \
            file://run.env \
@@ -21,7 +20,6 @@ do_compile[noexec] = "1"
 do_install() {
     install -m 0755 ${WORKDIR}/confighw.sh -D ${D}${sysconfdir}/init.d/confighw.sh
     install -m 0755 ${WORKDIR}/swiapplaunch.sh -D ${D}${sysconfdir}/init.d/swiapplaunch.sh
-    install -m 0755 ${WORKDIR}/varrw.sh -D ${D}${sysconfdir}/init.d/varrw.sh
     install -m 0755 ${WORKDIR}/restart_swi_apps -D ${D}${sbindir}/restart_swi_apps
     install -m 0755 ${WORKDIR}/restartNMEA -D ${D}${sbindir}/restartNMEA
     install -m 0444 ${WORKDIR}/run.env -D ${D}${sysconfdir}/run.env
@@ -39,8 +37,6 @@ do_install() {
     update-rc.d $OPT mount_unionfs start 04 S . stop 96 S .
     update-rc.d $OPT -f swiapplaunch.sh remove
     update-rc.d $OPT swiapplaunch.sh start 31 S . stop 69 S .
-    update-rc.d $OPT -f varrw.sh remove
-    update-rc.d $OPT varrw.sh start 36 S . stop 64 S .
     update-rc.d $OPT -f enable_autosleep.sh remove
     update-rc.d $OPT enable_autosleep.sh start 99 S . stop 01 S .
 }

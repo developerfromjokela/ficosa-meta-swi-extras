@@ -1,22 +1,18 @@
+inherit proprietary-qcom
+
 DESCRIPTION = "Library and routing applications for diagnostic traffic"
 HOMEPAGE = "http://support.cdmatech.com"
 LICENSE = "QUALCOMM-Proprietary"
-LIC_FILES_CHKSUM = "file://LICENSE;md5=3f14a1e7bf970664cfc207ce3ebf89af"
+LIC_FILES_CHKSUM = "file://QUALCOMM-Proprietary;md5=92b1d0ceea78229551577d4284669bb8"
 DEPENDS = "glib-2.0 system-core"
 
 PR = "r6"
 
-SRC_URI = "file://diag-bin.tar.bz2 \
-           file://chgrp-diag"
+SRC_URI = "file://diag-bin.tar.bz2"
 
 S = "${WORKDIR}/diag-bin"
 
-INITSCRIPT_NAME = "chgrp-diag"
-INITSCRIPT_PARAMS = "start 95 S ."
-
-inherit update-rc.d
-
 do_install_append() {
-    install -m 0755 ${WORKDIR}/chgrp-diag -D ${D}${sysconfdir}/init.d/chgrp-diag
     cp -R --preserve=links ${S}/usr ${D}
 }
+

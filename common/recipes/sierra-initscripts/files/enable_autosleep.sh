@@ -22,7 +22,7 @@ case "$1" in
         fi
         ;;
     stop)
-        echo off > /sys/power/autosleep
+        echo 0 > /sys/power/autosleep
         echo -n "Stopping epollwakeup: "
         start-stop-daemon -K -n epollwakeup
         echo "done"

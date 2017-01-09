@@ -1,4 +1,4 @@
-inherit autotools pkgconfig
+inherit autotools
 
 DESCRIPTION = "Sierra Wireless Library"
 HOMEPAGE = "http://www.sierrawireless.com"
@@ -12,6 +12,7 @@ DEPENDS = "configdb audcal acdbloader acdbmapper"
 DEPENDS += "qmi-framework"
 DEPENDS += "data"
 DEPENDS += "alsa-intf"
+DEPENDS += "loc-api"
 
 FILESEXTRAPATHS_prepend := "${WORKSPACE}/:"
 
@@ -32,9 +33,16 @@ SMACK_MOUNTPOINT = "/mnt/smack"
 FLASH_MOUNTPOINT_LEGATO = "/mnt/legato"
 # Required by some
 DATA_DIR = "/data"
-# Legato currently installs in opt with libs in /usr/local
-LEGATO_MOUNTPOINT = "/opt"
-LEGATO_LIBS = "/usr/local"
+# Customer mountpoint is for the customer flash partition
+CUSTOMER_MOUNTPOINT = "/mnt/customer"
+
+# old Legato installs in opt with libs in /usr/local
+# preserved for now for compatibility - allows running old installed legato if necessary
+OLD_LEGATO_MOUNTPOINT = "/opt"
+OLD_LEGATO_LIBS = "/usr/local"
+
+# legato now installs in /legato
+LEGATO_MOUNTPOINT = "/legato"
 
 EXTRA_OECONF = "--with-lib-path=${STAGING_LIBDIR} \
                 --with-common-includes=${STAGING_INCDIR} \
@@ -45,8 +53,6 @@ EXTRA_OECONF = "--with-lib-path=${STAGING_LIBDIR} \
                "
 
 EXTRA_OEMAKE = " WORKSPACE=${WORKSPACE} "
-
-EXTRA_OEMAKE += " INCLUDES='-I${S}/. -I${S}/{aa,ar,at,av,bs,bc,dx,dx/common,nv,nv/common,os,sl,ql,er,ic,mm,pi,cr,ts,pc,fm,qapi,qapi/common,mt,sc,lx,su,sd,flogger,qcsi,ud,mci}' "
 
 # Tell bitbake that we built another packages as well
 # .. and assign files to these packages
@@ -61,11 +67,6 @@ FILES_${PN}-webserver = "${bindir}/SierraWebApp \
 
 inherit proprietary-qcom
 
-do_patch() {
-    # Prevent USB audio
-    sed -i 's/BCBOOTAPPFLAG_AUDIO_ENABLE_M/0/g' ${WORKDIR}/sierra/ud/uduser.c
-}
-
 # Install all additional files/dirs
 do_install_append() {
     # create USERRW mount point
@@ -76,11 +77,12 @@ do_install_append() {
     install -m 0755 -d ${D}${FLASH_MOUNTPOINT_LEGATO}
     install -m 0755 -d ${D}${DATA_DIR}
     install -m 0755 -d ${D}${LEGATO_MOUNTPOINT}
-    install -m 0755 -d ${D}${LEGATO_LIBS}
+    install -m 0755 -d ${D}${OLD_LEGATO_MOUNTPOINT}
+    install -m 0755 -d ${D}${OLD_LEGATO_LIBS}
+    install -m 0755 -d ${D}${CUSTOMER_MOUNTPOINT}
 
     # add audio files to rootfs
     install -m 0755 ${WORKDIR}/sierra/av/audio_player.sh -D ${D}/usr/sbin/audio_player.sh
-    #install -m 0666 ${WORKDIR}/sierra/av/audio_cal.acdb -D ${D}${sysconfdir}/audio_cal.acdb
     install -m 0666 ${WORKDIR}/sierra/av/ring.wav -D ${D}/data/ring.wav
 }
 
@@ -93,5 +95,7 @@ FILES_${PN} += " \
                ${FLASH_MOUNTPOINT_LEGATO} \
                ${DATA_DIR}/* \
                ${LEGATO_MOUNTPOINT} \
-               ${LEGATO_LIBS} \
+               ${OLD_LEGATO_MOUNTPOINT} \
+               ${OLD_LEGATO_LIBS} \
+               ${CUSTOMER_MOUNTPOINT} \
                "

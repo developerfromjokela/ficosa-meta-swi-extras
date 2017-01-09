@@ -15,8 +15,8 @@ NUM_THREADS ?= 9
 #LEGATO_REPO := "git://cgit-legato/Legato.git/\;protocol\=http\;rev\=89d4a7c4c53581095103ea2b1212ae35a9b5f6e5"
 
 # Yocto versions
-POKY_VERSION ?= ab4cc02bf87c1b78933c221a29f187d05427ed08
-META_OE_VERSION ?= 5b6f39ce325d490fc382d5d59c5b8b9d5fa38b38
+POKY_VERSION ?= b9ec9f7425cd11fada2ba104122b0f1ea823ae28
+META_OE_VERSION ?= 8e6f6e49c99a12a0382e48451f37adac0181362f
 
 # Use docker abstraction ?
 USE_DOCKER ?= 0
@@ -88,12 +88,15 @@ KMETA_mdm9x15 := $(shell git --git-dir=kernel/.git branch | grep -oe 'meta-.*')
 KBRANCH_mdm9x15_CURRENT_REV := $(shell cd kernel && git show-ref -s refs/heads/${KBRANCH_mdm9x15} | cut -c 1-10 -)
 KMETA_mdm9x15_CURRENT_REV := $(shell cd kernel && git show-ref -s refs/heads/${KMETA_mdm9x15} | cut -c 1-10 -)
 
-COMMON_BIN := \
+COMMON_MDM9X15 := \
 				$(COMMON_ARGS) \
-				-m swi-mdm9x15 \
-				-b build_bin \
 				-a KBRANCH_DEFAULT_MDM9X15=${KBRANCH_mdm9x15} \
 				-a KMETA_DEFAULT_MDM9X15=${KMETA_mdm9x15} \
+				-b build_bin
+
+COMMON_BIN := \
+				$(COMMON_MDM9X15) \
+				-m swi-mdm9x15 \
 				-q \
 				-g
 
@@ -167,4 +170,28 @@ dev_virt_x86:
 	$(COMMON_VIRT_X86) -c
 
 dev_virt: dev_virt_arm
+
+
+# Machine: swi-qemu - QEMU for ARx/MSM
+
+COMMON_SWI_QEMU := \
+				$(COMMON_MDM9X15) \
+				-m swi-qemu \
+				-q \
+				-g
+
+## images
+
+image_qemu: kernel_branches
+	$(COMMON_SWI_QEMU) -d
+
+## toolchains
+
+toolchain_qemu: kernel_branches
+	$(COMMON_SWI_QEMU) -k
+
+## dev shell
+
+dev_qemu: kernel_branches
+	$(COMMON_SWI_QEMU) -c
 

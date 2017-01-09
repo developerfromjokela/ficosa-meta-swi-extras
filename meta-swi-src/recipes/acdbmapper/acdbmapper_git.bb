@@ -1,4 +1,4 @@
-inherit autotools pkgconfig
+inherit autotools
 
 DESCRIPTION = "acdb mapper Library"
 LICENSE = "QUALCOMM-Proprietary"
@@ -14,8 +14,6 @@ S = "${WORKDIR}/acdb-mapper"
 
 EXTRA_OECONF += "--with-sanitized-headers=${STAGING_KERNEL_HEADERS} \
                  --with-glib"
-
-EXTRA_OEMAKE = "INCLUDES='-I${S}/inc'"
 
 inherit proprietary-qcom
 

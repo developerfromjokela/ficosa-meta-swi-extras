@@ -1,3 +1,5 @@
+inherit proprietary-qcom
+
 DESCRIPTION = "Sierra Wireless Library"
 HOMEPAGE = "http://www.sierrawireless.com"
 LICENSE = "SierraWireless-Proprietary"
@@ -6,14 +8,14 @@ LIC_FILES_CHKSUM = "file://../LICENSE;md5=dbdf22205bb8b7f613788e897d3e869e"
 PN = "sierra"
 PR = "r0"
 
-DEPENDS = "configdb"
+DEPENDS = "configdb audcal acdbloader acdbmapper"
 DEPENDS += "qmi-framework"
 DEPENDS += "data"
+DEPENDS += "alsa-intf"
+DEPENDS += "loc-api"
 
 SRC_URI = " \
             file://sierra-bin.tar.bz2 \
-            file://audio_player.sh \
-            file://ring.wav \
             file://LICENSE \
             "
 
@@ -23,15 +25,20 @@ USERRW_MOUNTPOINT = "/mnt/userrw"
 PERSIST_MOUNTPOINT = "/mnt/persist"
 # Flash mountpoint is for the large flash partition
 FLASH_MOUNTPOINT = "/mnt/flash"
-# Smack mount point
+# SMACK mountpoint
 SMACK_MOUNTPOINT = "/mnt/smack"
 # Extra flash mount point for misc flash use (e.g. mounting user0 partition).
 FLASH_MOUNTPOINT_LEGATO = "/mnt/legato"
 # Required by some
 DATA_DIR = "/data"
-# Legato currently installs in opt with libs in /usr/local
-LEGATO_MOUNTPOINT = "/opt"
-LEGATO_LIBS = "/usr/local"
+
+# old Legato installs in opt with libs in /usr/local
+# preserved for now for compatibility - allows running old installed legato if necessary
+OLD_LEGATO_MOUNTPOINT = "/opt"
+OLD_LEGATO_LIBS = "/usr/local"
+
+# legato now installs in /legato
+LEGATO_MOUNTPOINT = "/legato"
 
 # Tell bitbake that we built another packages as well
 # .. and assign files to these packages
@@ -51,12 +58,10 @@ do_install_append() {
     install -m 0755 -d ${D}${FLASH_MOUNTPOINT_LEGATO}
     install -m 0755 -d ${D}${DATA_DIR}
     install -m 0755 -d ${D}${LEGATO_MOUNTPOINT}
-    install -m 0755 -d ${D}${LEGATO_LIBS}
+    install -m 0755 -d ${D}${OLD_LEGATO_MOUNTPOINT}
+    install -m 0755 -d ${D}${OLD_LEGATO_LIBS}
     cp -R --preserve=links ${S}/usr ${D}
-
-    # add audio files to rootfs
-    install -m 0755 ${WORKDIR}/audio_player.sh -D ${D}/usr/sbin/audio_player.sh
-    install -m 0666 ${WORKDIR}/ring.wav -D ${D}/data/ring.wav
+    cp -R --preserve=links ${S}/data ${D}
 }
 
 # Add files/dirs that need to be put into sierra package
@@ -66,9 +71,8 @@ FILES_${PN} += " \
                ${FLASH_MOUNTPOINT} \
                ${SMACK_MOUNTPOINT} \
                ${FLASH_MOUNTPOINT_LEGATO} \
-               ${DATA_DIR} \
+               ${DATA_DIR}/* \
                ${LEGATO_MOUNTPOINT} \
-               ${LEGATO_LIBS} \
-               /data/ring.wav \
-               /usr/sbin/audio_player.sh \
+               ${OLD_LEGATO_MOUNTPOINT} \
+               ${OLD_LEGATO_LIBS} \
                "

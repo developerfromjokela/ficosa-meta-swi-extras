@@ -11,7 +11,13 @@ this_e=$( basename $0 )
 UBI_MNTOPT="ro,smackfsdef='_'"
 
 # Yaffs2 FS mount options.
-YAFFS2_MNTOPT="rw,tags-ecc-off,smackfsdef='_'"
+FFS2_MNTOPT="rw,tags-ecc-off,smackfsdef='_'"
+
+# FFS2 defautl File Sytem type
+FFS2_TYPE="yaffs2"
+
+#FFS2 mount time
+ffs2_mnt_time_ms=0
 
 wait_for_dev()
 {
@@ -72,13 +78,14 @@ mount_ubi_fs()
     return ${ret}
 }
 
-# Generic function to mount yaffs2 filesystem
-mount_yaffs_fs()
+# Generic function to mount ffs2 filesystem
+mount_ffs_fs()
 {
     local ret=${SWI_OK}
     local mtd_part_name=$1
     local mtd_dev_num=
     local mntpt=$2
+    local mnt_time=0
 
     # Get the device number
     mtd_dev_num=$( cat /proc/mtd | \
@@ -87,12 +94,36 @@ mount_yaffs_fs()
                    sed 's/://g' | \
                    grep -o "[0-9]*" )
 
-    # Mount YAFFS2 volume
-    mount -t yaffs2 /dev/mtdblock${mtd_dev_num} ${mntpt} -o${YAFFS2_MNTOPT}
+    # Mount FFS2 volume
+    mnt_time=$( time mount -t ${FFS2_TYPE} /dev/mtdblock${mtd_dev_num} ${mntpt} -o${FFS2_MNTOPT} \
+                2>&1 | grep real | awk '{ print $3 }' | grep -oe '\([0-9.]*\)' )
     if [ $? -ne 0 ] ; then
         swi_log "Unable to mount /dev/mtdblock${mtd_dev_num} onto ${mntpt}."
         ret=${SWI_ERR}
+    else
+        ffs2_mnt_time_ms=$( awk 'BEGIN{print ENVIRON["mnt_time"] * 1000}' )
     fi
+
+    return ${ret}
+}
+
+mount_ffs_fs_ro()
+{
+    local ret=${SWI_OK}
+    local mtd_part_name=$1
+    local mntpt=$2
+
+    mount_ffs_fs $mtd_part_name $mntpt
+    if [ $? -ne 0 ]; then
+        return ${SWI_ERR}
+    fi
+
+    if [ ${ffs2_mnt_time_ms} -gt 500 ] ; then
+        # This makes file system check pointed.
+        sync
+    fi
+
+    mount ${mntpt} -o remount,ro
 
     return ${ret}
 }
@@ -101,7 +132,7 @@ mount_yaffs_fs()
 # no matter what.
 mount_early_scratch_start()
 {
-    mount_yaffs_fs ${UFS_MTDEV_NAME} ${FLASH_MOUNTPOINT}
+    mount_ffs_fs ${UFS_MTDEV_NAME} ${FLASH_MOUNTPOINT}
     return $?
 }
 
@@ -136,7 +167,27 @@ mount_early_legato_start()
         return ${SWI_OK}
     fi
 
-    mount_yaffs_fs ${LEGATO_MTDEV_NAME} ${FLASH_MOUNTPOINT_LEGATO}
+    mount_ffs_fs_ro ${LEGATO_MTDEV_NAME} ${FLASH_MOUNTPOINT_LEGATO}
+    return $?
+}
+
+mount_early_customer_start()
+{
+    if ! [ -e ${FLASH_MOUNTPOINT_CUSTOMER} ]; then
+        mkdir -p ${FLASH_MOUNTPOINT_CUSTOMER}
+        if [ $? -ne 0 ]; then
+            swi_log "Unable to create ${FLASH_MOUNTPOINT_CUSTOMER}"
+            return ${SWI_ERR}
+        fi
+    fi
+
+    # Try to mount ubi first
+    mount_ubi_fs ${CUSTOMER_MTDEV_NAME} ${FLASH_MOUNTPOINT_CUSTOMER} squashfs
+    if [ $? -eq ${SWI_OK} ]; then
+        return ${SWI_OK}
+    fi
+
+    mount_ffs_fs ${CUSTOMER_MTDEV_NAME} ${FLASH_MOUNTPOINT_CUSTOMER}
     return $?
 }
 
@@ -145,6 +196,18 @@ mount_early_legato_stop()
 {
     local ret=${SWI_OK}
     local mntpt=${FLASH_MOUNTPOINT_LEGATO}
+
+    # There is nothing we can do if umount fails, so do not check
+    # the result of the operation.
+    umount -l ${mntpt}
+
+    return ${ret}
+}
+
+mount_early_customer_stop()
+{
+    local ret=${SWI_OK}
+    local mntpt=${FLASH_MOUNTPOINT_CUSTOMER}
 
     # There is nothing we can do if umount fails, so do not check
     # the result of the operation.
@@ -168,8 +231,8 @@ mount_early_userrw_start()
                    sed 's/://g' | \
                    grep -o "[0-9]*" )
 
-    # Mount userrw YAFFS2 volume
-    mount -t yaffs2 /dev/mtdblock${mtd_dev_num} ${mntpt} -o${YAFFS2_MNTOPT}
+    # Mount userrw FFS2 volume
+    mount -t ${FFS2_TYPE} /dev/mtdblock${mtd_dev_num} ${mntpt} -o${FFS2_MNTOPT}
     if [ $? -ne 0 ] ; then
         swi_log "Unable to mount /dev/mtdblock${mtd_dev_num} onto ${mntpt}."
         return ${SWI_ERR}
@@ -256,7 +319,16 @@ mount_early_create_dirs()
 # Chooser.
 mount_early_start()
 {
-	local ret=0
+    local ret=0
+    local ffs2=""
+
+    if grep 'rootfstype=' /proc/cmdline > /dev/null; then
+        ffs2=$(cat /proc/cmdline | sed -e 's/.* rootfstype=\([a-z0-9]*\) .*/\1/')
+        if [ "yaffs2" != "${ffs2}" ]; then
+           FFS2_TYPE="${ffs2}"
+           FFS2_MNTOPT="rw,smackfsdef='_'"
+        fi
+    fi
 
     # list of methods to execute
     local method_list_essential=""
@@ -273,6 +345,7 @@ mount_early_start()
                        mount_early_scratch_start
                        mount_early_legato_start
                        mount_early_userrw_start
+                       mount_early_customer_start
                       "
 
     for method in ${method_list_essential} ${method_list} ; do
@@ -294,6 +367,7 @@ mount_early_stop()
                        mount_early_scratch_stop
                        mount_early_legato_stop
                        mount_early_userrw_stop
+                       mount_early_customer_stop
                       "
 
     for method in ${method_list} ; do

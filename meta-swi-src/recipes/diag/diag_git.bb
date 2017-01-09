@@ -1,4 +1,4 @@
-inherit autotools pkgconfig
+inherit autotools
 
 DESCRIPTION = "Library and routing applications for diagnostic traffic"
 HOMEPAGE = "http://support.cdmatech.com"
@@ -11,24 +11,12 @@ PR = "r6"
 
 FILESEXTRAPATHS_prepend := "${WORKSPACE}/:"
 
-SRC_URI = "file://diag \
-           file://chgrp-diag"
+SRC_URI = "file://diag"
 
 S = "${WORKDIR}/diag"
 
 EXTRA_OECONF += "--with-glib \
                  --with-common-includes=${STAGING_INCDIR}"
 
-EXTRA_OEMAKE = "INCLUDES='-I${S}/include -I${S}/src'"
-
-INITSCRIPT_NAME = "chgrp-diag"
-INITSCRIPT_PARAMS = "start 95 S ."
 
 inherit proprietary-qcom
-
-inherit update-rc.d
-
-do_install_append() {
-    install -m 0755 ${WORKDIR}/chgrp-diag -D ${D}${sysconfdir}/init.d/chgrp-diag
-}
-

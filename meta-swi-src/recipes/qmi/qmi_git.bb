@@ -1,4 +1,4 @@
-inherit autotools pkgconfig
+inherit autotools
 
 DESCRIPTION = "Qualcomm MSM Interface (QMI) Library"
 HOMEPAGE = "http://support.cdmatech.com"
@@ -22,8 +22,6 @@ SRC_URI = "file://qmi"
 
 S = "${WORKDIR}/qmi"
 
-EXTRA_OEMAKE = "INCLUDES='-I${S}/core/lib/inc -I${S}/{src,inc,platform,proxy,services} -I${S}/tests/wmsts'"
-
 INITSCRIPT_NAME = "qmuxd"
 INITSCRIPT_PARAMS = "start 40 S . stop 60 S ."
 
@@ -35,3 +33,4 @@ do_install_append() {
        install -m 0755 ${THISDIR}/files/qmuxd -D ${D}${sysconfdir}/init.d/qmuxd
        install -m 0755 ${THISDIR}/files/start_qmuxd -D ${D}${sysconfdir}/init.d/start_qmuxd
 }
+

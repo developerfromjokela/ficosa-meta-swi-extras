@@ -1,3 +1,5 @@
+inherit proprietary-qcom
+
 DESCRIPTION = "GPS Location API"
 PR = "r3"
 LICENSE = "BSD"
@@ -12,5 +14,4 @@ S = "${WORKDIR}/loc-api-bin"
 do_install_append(){
     cp -R --preserve=links ${S}/usr ${D}
 }
-
 

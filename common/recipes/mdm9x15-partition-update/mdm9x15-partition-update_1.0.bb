@@ -26,15 +26,21 @@ do_fetch_firmware() {
 		exit 1
 	fi
 
-	if ! test -e ${FIRMWARE_PATH}/ar_yocto-cwe.tar.bz2; then
+	if test -e ${FIRMWARE_PATH}/boot_partition_update.cwe -a -e ${FIRMWARE_PATH}/modemz.cwe; then
+		echo "Copying firmware files..."
+		mkdir -p ${S}/ar_yocto-cwe/
+		cp -p ${FIRMWARE_PATH}/boot_partition_update.cwe ${FIRMWARE_PATH}/modemz.cwe ${S}/ar_yocto-cwe/
+	elif test -e ${FIRMWARE_PATH}/ar_yocto-cwe.tar.bz2; then
+		echo "Extrating firmware files from archive..."
+		tar -C ${S} -jxpf ${FIRMWARE_PATH}/ar_yocto-cwe.tar.bz2 \
+			ar_yocto-cwe/modemz.cwe \
+			ar_yocto-cwe/boot_partition_update.cwe
+	else
 		echo "Archive ${FIRMWARE_PATH}/ar_yocto-cwe.tar.bz2 is missing"
+		echo "or files ${FIRMWARE_PATH}/modemz.cwe and boot_partition_update.cwe are missing"
 		exit 1
 	fi
 
-	echo "Extrating files from firmware..."
-	tar -C ${S} -jxpf ${FIRMWARE_PATH}/ar_yocto-cwe.tar.bz2 \
-		ar_yocto-cwe/modemz.cwe \
-		ar_yocto-cwe/boot_partition_update.cwe
 }
 addtask fetch_firmware after do_fetch before do_patch
 
