@@ -277,10 +277,36 @@ fi
 if [ $ENABLE_PROPRIETARY = true ]; then
     enable_layer "meta-swi-bin" "$scriptdir/meta-swi-bin" "meta-swi-mdm9x15"
 fi
+#enable_layer "meta-swi-bin" "$scriptdir/meta-swi-bin" "meta-swi-mdm9x15"
 
 # Enable proprietary layers: common
 if [ $ENABLE_PROPRIETARY_SRC = true ] || [ $ENABLE_PROPRIETARY = true ]; then
     enable_layer "meta-swi-extras" "$scriptdir" "meta-swi-mdm9x15"
+fi
+enable_layer "meta-swi-extras" "$scriptdir" "meta-swi-mdm9x15"
+
+# Enable the meta-ficosa layers
+LegatoYoctoPath="$SWI/../"
+LegatoYocto=$(readlink -f $LegatoYoctoPath)
+#enable_layer "meta-swi-mdm9x15" $LegatoYocto/meta-ficosa/meta-swi-mdm9x15 meta-swi-extras
+enable_layer "meta-ficosa" "$LegatoYocto/meta-ficosa" "meta-swi-mdm9x15"
+enable_layer "meta-ficosa/meta-swi-mdm9x15" "$LegatoYocto/meta-ficosa/meta-swi-mdm9x15" "meta-ficosa"
+if test $MACH = "kai-nam" -o $MACH = "kai-others" -o $MACH = "kai-sl6" -o $MACH = "kai-jap" ; then
+    # Enable kai layers
+    enable_layer "meta-ficosa/meta-common-kai" "$LegatoYocto/meta-ficosa/meta-common-kai" "meta-ficosa\/meta-swi-mdm9x15"
+    enable_layer "meta-ficosa/meta-kai" "$LegatoYocto/meta-ficosa/meta-kai" "meta-ficosa\/meta-common-kai"
+	if test $MACH = "kai-nam"; then
+		enable_layer "meta-ficosa/meta-kai-nam" "$LegatoYocto/meta-ficosa/meta-kai-nam" "meta-ficosa\/meta-kai"
+	elif test $MACH = "kai-others"; then
+		enable_layer "meta-ficosa/meta-kai-others" "$LegatoYocto/meta-ficosa/meta-kai-others" "meta-ficosa\/meta-kai"
+	elif test $MACH = "kai-jap"; then
+		enable_layer "meta-ficosa/meta-kai-jap" "$LegatoYocto/meta-ficosa/meta-kai-jap" "meta-ficosa\/meta-kai"
+    elif test $MACH = "kai-sl6"; then
+        enable_layer "meta-ficosa/meta-kai-sl6" "$LegatoYocto/meta-ficosa/meta-kai-sl6" "meta-ficosa\/meta-kai"
+    fi
+elif test $MACH = "wifibox"; then
+    # Enable the wifibox layers
+    enable_layer "meta-ficosa/meta-wifibox" "$LegatoYocto/meta-ficosa/meta-wifibox" "meta-ficosa\/meta-swi-mdm9x15"
 fi
 
 ## Conf: local.conf
@@ -368,7 +394,7 @@ if [ $ENABLE_ICECC = true ]; then
 fi
 
 # Initramfs
-if test $MACH = "swi-mdm9x15" -o $MACH = "swi-qemu" ; then
+if test $MACH = "swi-mdm9x15" -o $MACH = "swi-qemu" -o $MACH = "kai-nam" -o $MACH = "kai-others" -o $MACH = "kai-jap" -o $MACH = "kai-sl6" -o $MACH = "wifibox" ; then
     sed '/INITRAMFS_IMAGE_BUNDLE/d' -i $BD/conf/local.conf
     echo 'INITRAMFS_IMAGE_BUNDLE = "1"' >> $BD/conf/local.conf
 
@@ -392,7 +418,7 @@ fi
 
 # Toolchain
 if [ $TOOLCHAIN = true ]; then
-    if test $MACH = "swi-mdm9x15"; then
+    if test $MACH = "swi-mdm9x15" -o $MACH = "kai-nam" -o $MACH = "kai-others" -o $MACH = "kai-jap" -o $MACH = "kai-sl6" -o $MACH = "wifibox"; then
         bitbake meta-toolchain-swi-ext
     else
         bitbake meta-toolchain-swi
@@ -426,4 +452,3 @@ else
         bitbake mdm9x15-image-minimal
     fi
 fi
-

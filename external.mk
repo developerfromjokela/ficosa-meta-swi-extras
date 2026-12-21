@@ -97,8 +97,27 @@ COMMON_MDM9X15 := \
 COMMON_BIN := \
 				$(COMMON_MDM9X15) \
 				-m swi-mdm9x15 \
-				-q \
 				-g
+
+# Machine: kai-nam
+KBRANCH_kai-nam_CURRENT_REV := $(KBRANCH_mdm9x15_CURRENT_REV)
+KMETA_kai-nam_CURRENT_REV := $(KMETA_mdm9x15_CURRENT_REV)
+
+# Machine: kai-others
+KBRANCH_kai-others_CURRENT_REV := $(KBRANCH_mdm9x15_CURRENT_REV)
+KMETA_kai-others_CURRENT_REV := $(KMETA_mdm9x15_CURRENT_REV)
+
+# Machine: kai-jap
+KBRANCH_kai-jap_CURRENT_REV := $(KBRANCH_mdm9x15_CURRENT_REV)
+KMETA_kai-jap_CURRENT_REV := $(KMETA_mdm9x15_CURRENT_REV)
+
+# Machine: kai-sl6
+KBRANCH_kai-sl6_CURRENT_REV := $(KBRANCH_mdm9x15_CURRENT_REV)
+KMETA_kai-sl6_CURRENT_REV := $(KMETA_mdm9x15_CURRENT_REV)
+
+# Machine: wifibox
+KBRANCH_wifibox_CURRENT_REV := $(KBRANCH_mdm9x15_CURRENT_REV)
+KMETA_wifibox_CURRENT_REV := $(KMETA_mdm9x15_CURRENT_REV)
 
 ## extras needed for building
 
@@ -116,6 +135,21 @@ image_bin: poky meta-openembedded
 	$(COMMON_BIN)
 
 image: image_bin
+
+kai-nam: poky meta-openembedded
+	$(COMMON_BIN) -m kai-nam
+
+kai-others: poky meta-openembedded
+	$(COMMON_BIN) -m kai-others
+
+kai-jap: poky meta-openembedded
+	$(COMMON_BIN) -m kai-jap
+
+kai-sl6: poky meta-openembedded
+	$(COMMON_BIN) -m kai-sl6
+
+wifibox: poky meta-openembedded
+	$(COMMON_BIN) -m wifibox
 
 ## toolchains
 
@@ -163,7 +197,7 @@ toolchain_virt: toolchain_virt_arm
 
 ## dev shell
 
-dev_virt_arm: 
+dev_virt_arm:
 	$(COMMON_VIRT_ARM) -c
 
 dev_virt_x86:
@@ -194,4 +228,3 @@ toolchain_qemu: kernel_branches
 
 dev_qemu: kernel_branches
 	$(COMMON_SWI_QEMU) -c
-

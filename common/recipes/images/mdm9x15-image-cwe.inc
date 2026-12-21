@@ -43,9 +43,9 @@ generate_cwe_pid() {
     fi
 
     if [ "$ROOTFS_IMAGE" = "true" ]; then
-        ROOTFS_IMG="${DEPLOY_DIR_IMAGE}/mdm9x15-image-${IMAGE_TYPE}-swi-mdm9x15.${PAGE_SIZE}.default"
+        ROOTFS_IMG="${DEPLOY_DIR_IMAGE}/mdm9x15-image-${IMAGE_TYPE}-${MACHINE}.${PAGE_SIZE}.default"
         if ! [ -e "$ROOTFS_IMG" ]; then
-            ROOTFS_IMG="${DEPLOY_DIR_IMAGE}/mdm9x15-image-${IMAGE_TYPE}-swi-mdm9x15.${PAGE_SIZE}.yaffs2"
+            ROOTFS_IMG="${DEPLOY_DIR_IMAGE}/mdm9x15-image-${IMAGE_TYPE}-${MACHINE}.${PAGE_SIZE}.yaffs2"
         fi
 
         echo "Rootfs: $ROOTFS_IMG"
@@ -123,6 +123,7 @@ do_generate_cwe[depends]  = "${@check_legato_dep(d)}"
 do_generate_cwe[depends] += "cwetool-native:do_populate_sysroot"
 do_generate_cwe[depends] += "${PN}:do_install"
 do_generate_cwe[depends] += "${PN}:do_rootfs"
+do_generate_cwe[depends] += "linux-yocto:do_deploy"
 
 do_generate_cwe() {
     for target in ${LEGATO_ROOTFS_TARGETS}; do
